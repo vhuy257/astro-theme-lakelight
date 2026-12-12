@@ -1,0 +1,286 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Photo from "../components/Photo.astro";
+import { site } from "../site.config";
+import { clock } from "../lib/hours";
+
+const { hero, menu, highlights, beans, events, visit, contact } = site;
+const tel = `tel:${contact.phone.replace(/[^+\d]/g, "")}`;
+
+// The menu filter is plain CSS: checking a radio hides the items that don't carry its tag.
+// Browsers without :has() simply show the whole menu.
+const filterCss = menu.filters
+  .map((f) => `.menu:has(#diet-${f.id}:checked) .item:not([data-tags~="${f.id}"]){display:none}`)
+  .join("\n");
+
+const year = new Date().getFullYear();
+---
+
+<Layout>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <a class="top__brand" href="#main" aria-label={`${site.name}, back to top`}>
+      <span class="top__lamp" aria-hidden="true"></span>
+      {site.name}
+    </a>
+    <nav class="top__nav" aria-label="Sections">
+      {site.nav.map((l) => <a href={l.href}>{l.label}</a>)}
+    </nav>
+    <p class="status" data-status hidden></p>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero__copy">
+        <p class="kicker">{hero.kicker}</p>
+        <h1>{hero.title}</h1>
+        <p class="hero__text">{hero.text}</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href={hero.primary.href}>{hero.primary.label}</a>
+          <a class="btn btn--ghost" href={hero.secondary.href}>{hero.secondary.label}</a>
+        </div>
+      </div>
+      <div class="hero__window">
+        <Photo photo={hero.photo} priority sizes="(min-width: 960px) 60vw, 100vw" class="hero__photo" />
+        <div class="board" role="img" aria-label={`Specials board: ${site.letterboard.join(", ")}`}>
+          {site.letterboard.map((line) => <span aria-hidden="true">{line}</span>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- Menu -->
+    <section class="menu" id="menu" aria-labelledby="menu-title">
+      <style is:inline set:html={filterCss}></style>
+      <div class="menu__head">
+        <div>
+          <h2 id="menu-title">{menu.title}</h2>
+          <p>{menu.text}</p>
+        </div>
+        <Photo photo={menu.photo} sizes="(min-width: 960px) 260px, 60vw" class="menu__photo" />
+      </div>
+
+      <fieldset class="filters">
+        <legend class="sr-only">Show only</legend>
+        <input type="radio" name="diet" id="diet-all" value="all" checked />
+        <label for="diet-all">Everything</label>
+        {
+          menu.filters.map((f) => (
+            <>
+              <input type="radio" name="diet" id={`diet-${f.id}`} value={f.id} />
+              <label for={`diet-${f.id}`}>{f.label}</label>
+            </>
+          ))
+        }
+      </fieldset>
+
+      <div class="menu__groups">
+          {
+            menu.groups.map((g) => (
+              <div class="group">
+                <h3>{g.title}</h3>
+                {g.note && <p class="group__note">{g.note}</p>}
+                <ul>
+                  {g.items.map((item) => (
+                    <li class="item" data-tags={(item.tags ?? []).join(" ")}>
+                      <span class="item__name">{item.name}</span>
+                      <span class="item__dots" aria-hidden="true" />
+                      <span class="item__price">{item.price}</span>
+                      <span class="item__desc">
+                        {item.description}
+                        {(item.tags ?? []).length > 0 && (
+                          <span class="item__tags">
+                            {menu.filters
+                              .filter((f) => item.tags?.includes(f.id))
+                              .map((f) => f.label)
+                              .join(" · ")}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+      </div>
+      <p class="menu__foot">{menu.footnote}</p>
+    </section>
+
+    <!-- Highlights -->
+    <section class="fussy" aria-labelledby="fussy-title">
+      <h2 id="fussy-title">{highlights.title}</h2>
+      <div class="fussy__grid">
+        {
+          highlights.items.map((h) => (
+            <article class="fussy__item">
+              <Photo photo={h.photo} sizes="(min-width: 960px) 30vw, 100vw" />
+              <h3>{h.title}</h3>
+              <p>{h.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- Beans -->
+    <section class="beans" id="beans" aria-labelledby="beans-title">
+      <div class="beans__photo">
+        <Photo photo={beans.photo} sizes="(min-width: 960px) 40vw, 100vw" />
+      </div>
+      <div class="label">
+        <p class="kicker">{beans.kicker}</p>
+        <h2 id="beans-title">{beans.title}</h2>
+        <p class="label__origin">{beans.origin}</p>
+        <p class="label__notes">
+          <span class="sr-only">Tastes of: </span>
+          {beans.notes.join(" · ")}
+        </p>
+        <dl class="label__facts">
+          {
+            beans.facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p>{beans.text}</p>
+        <p class="label__price">{beans.price}</p>
+      </div>
+    </section>
+
+    <!-- Events -->
+    <section class="events" id="events" aria-labelledby="events-title">
+      <div class="events__head">
+        <h2 id="events-title">{events.title}</h2>
+        <p>{events.text}</p>
+        <Photo photo={events.photo} sizes="(min-width: 960px) 30vw, 100vw" class="events__photo" />
+      </div>
+      <ol class="events__list">
+        {
+          events.items.map((e) => (
+            <li>
+              <p class="events__when">{e.when}</p>
+              <div>
+                <h3>{e.title}</h3>
+                <p class="events__time">{e.time}</p>
+                <p>{e.text}</p>
+              </div>
+              {e.price && <p class="events__price">{e.price}</p>}
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- Visit -->
+    <section class="visit" id="visit" aria-labelledby="visit-title">
+      <div class="visit__info">
+        <h2 id="visit-title">{visit.title}</h2>
+        <address>
+          {contact.address.map((line) => <span>{line}</span>)}
+        </address>
+        <p class="visit__links">
+          <a href={visit.mapUrl} rel="noopener">Open in maps</a>
+          <a href={tel}>{contact.phone}</a>
+          <a href={`mailto:${contact.email}`}>{contact.email}</a>
+        </p>
+        <table class="hours" data-hours={JSON.stringify(visit.hours)} data-tz={visit.timeZone}>
+          <caption class="sr-only">Opening hours</caption>
+          <tbody>
+            {
+              visit.hours.map((row, i) => (
+                <tr data-row={i}>
+                  <th scope="row">{row.label}</th>
+                  <td>
+                    {clock(row.open)} – {clock(row.close)}
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <ul class="visit__notes">
+          {visit.notes.map((n) => <li>{n}</li>)}
+        </ul>
+      </div>
+      <div class="visit__photo">
+        <Photo photo={visit.photo} sizes="(min-width: 960px) 45vw, 100vw" />
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot__name">{site.name}</p>
+    <p>{contact.address.join(", ")}</p>
+    <ul class="foot__social">
+      {
+        site.social.map((s) => (
+          <li>
+            <a href={s.href} rel="noopener">
+              {s.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="foot__small">
+      © {year} {site.name}
+      {
+        site.credit && (
+          <>
+            {" · "}Free Astro theme by{" "}
+            <a href="https://templatepantry.com/en/templates?utm_source=lakelight&utm_medium=theme-footer&utm_campaign=free-theme">
+              Template Pantry
+            </a>
+          </>
+        )
+      }
+    </p>
+  </footer>
+
+  <script>
+    // "Open now" badge and today's row in the hours table, worked out in the café's own time zone.
+    type Row = { label: string; days: number[]; open: string; close: string };
+    const table = document.querySelector<HTMLTableElement>("[data-hours]");
+    const status = document.querySelector<HTMLElement>("[data-status]");
+    if (table && status) {
+      const rows: Row[] = JSON.parse(table.dataset.hours ?? "[]");
+      const tz = table.dataset.tz || undefined;
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+      const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+      const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+      const now = Number(get("hour")) * 60 + Number(get("minute"));
+      const mins = (s: string) => {
+        const [h, m] = s.split(":").map(Number);
+        return h * 60 + m;
+      };
+      const fmt = (s: string) => {
+        const [h, m] = s.split(":").map(Number);
+        return `${h % 12 || 12}${m ? ":" + String(m).padStart(2, "0") : ""} ${h >= 12 ? "pm" : "am"}`;
+      };
+      const todayIndex = rows.findIndex((r) => r.days.includes(day));
+      table.querySelector(`[data-row="${todayIndex}"]`)?.classList.add("is-today");
+      const today = rows[todayIndex];
+      if (today && now >= mins(today.open) && now < mins(today.close)) {
+        status.textContent = `Open now · until ${fmt(today.close)}`;
+        status.dataset.state = "open";
+      } else {
+        let next: { row: Row; ahead: number } | undefined;
+        for (let ahead = 0; ahead < 8 && !next; ahead++) {
+          const d = (day + ahead) % 7;
+          const row = rows.find((r) => r.days.includes(d));
+          if (row && (ahead > 0 || now < mins(row.open))) next = { row, ahead };
+        }
+        status.textContent = next
+          ? `Closed · opens ${next.ahead === 0 ? "" : next.ahead === 1 ? "tomorrow " : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][(day + next.ahead) % 7] + " "}${fmt(next.row.open)}`
+          : "Closed";
+        status.dataset.state = "closed";
+      }
+      status.hidden = false;
+    }
+  </script>
+</Layout>

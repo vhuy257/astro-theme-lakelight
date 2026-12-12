@@ -1,0 +1,27 @@
+---
+import type { Photo } from "../types";
+
+export interface Props {
+  photo: Photo;
+  /** Above the fold: load at once, with high priority. */
+  priority?: boolean;
+  sizes?: string;
+  class?: string;
+}
+
+const { photo, priority = false, sizes = "100vw", class: className } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const src = /^https?:\/\//.test(photo.src) ? photo.src : `${base}${photo.src.replace(/^\//, "")}`;
+---
+
+<img
+  {src}
+  alt={photo.alt}
+  width={photo.width}
+  height={photo.height}
+  loading={priority ? "eager" : "lazy"}
+  fetchpriority={priority ? "high" : "auto"}
+  decoding={priority ? "sync" : "async"}
+  {sizes}
+  class={className}
+/>

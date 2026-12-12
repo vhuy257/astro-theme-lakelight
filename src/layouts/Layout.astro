@@ -1,0 +1,52 @@
+---
+import "@fontsource-variable/gabarito";
+import "@fontsource-variable/karla";
+import "../styles/global.css";
+import { site } from "../site.config";
+import Seo from "../components/Seo.astro";
+import { business, graph, website } from "../lib/schema";
+import { schemaHours } from "../lib/hours";
+
+export interface Props {
+  title?: string;
+  description?: string;
+  /** Keep this page out of search results (the 404 page). */
+  noindex?: boolean;
+}
+
+const { title = `${site.name} | ${site.tagline}`, description = site.description, noindex = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const siteUrl = Astro.site?.href;
+const jsonLd = graph(
+  business(
+    {
+      ...site.schema,
+      name: site.name,
+      description: site.description,
+      phone: site.contact.phone,
+      email: site.contact.email,
+      address: site.contact.address,
+      openingHours: schemaHours(site.visit.hours),
+      sameAs: site.social.map((s) => s.href),
+      image: "og-image.jpg",
+    },
+    siteUrl,
+  ),
+  website(site.name, siteUrl, site.description),
+);
+---
+
+<!doctype html>
+<html lang={site.lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content={site.themeColor} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta name="generator" content={Astro.generator} />
+    <Seo {title} {description} siteName={site.name} image="og-image.jpg" imageAlt={site.name} {noindex} {jsonLd} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

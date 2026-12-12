@@ -1,0 +1,14 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { site } from "../site.config";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+
+<Layout title={`Page not found | ${site.name}`} noindex>
+  <main class="nf">
+    <div class="board" aria-hidden="true"><span>404</span><span>NOT ON THE</span><span>MENU TODAY</span></div>
+    <h1>We couldn't find that page.</h1>
+    <p>It may have moved, or it never existed. The coffee is still where it was.</p>
+    <a class="btn btn--primary" href={base}>Back to {site.name}</a>
+  </main>
+</Layout>
